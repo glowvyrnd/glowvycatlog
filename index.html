@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0710">
+<title>Ananya & Rohan – Wedding Album</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e3ad3a;--gold2:#f6d98a;--ivory:#f7f0e3;--ease:cubic-bezier(.645,.045,.355,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0710;overscroll-behavior:none;touch-action:none}
+body{font-family:'Jost',sans-serif;color:var(--ivory);user-select:none;-webkit-user-select:none}
+
+/* Stage fills the screen. In portrait it is turned 90° so the two-page spread uses the whole phone. */
+.stage{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;perspective:2200px;overflow:hidden;
+  background:radial-gradient(100% 100% at 50% 0%,#3a1535,#1a0710 70%)}
+@media (orientation:portrait){
+  .stage{width:100vh;width:100dvh;height:100vw;left:100vw;transform-origin:top left;transform:rotate(90deg)}
+}
+
+/* Book = full stage, two pages side by side */
+.book{position:absolute;inset:0;transform:translateX(-25%);transition:transform 1s var(--ease);transform-style:preserve-3d}
+.book.open{transform:none}.book.end{transform:translateX(25%)}
+.page{position:absolute;top:0;right:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.2s var(--ease)}
+.page.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#1a0710;overflow:hidden}
+.face.back{transform:rotateY(180deg)}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}
+.face img.ok{opacity:1}
+/* spine + flip shading */
+.face::before{content:"";position:absolute;top:0;bottom:0;width:16%;z-index:3;pointer-events:none}
+.face.front::before{left:0;background:linear-gradient(90deg,rgba(0,0,0,.4),transparent)}
+.face.back::before{right:0;background:linear-gradient(270deg,rgba(0,0,0,.4),transparent)}
+.face::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(15,4,12,.7),rgba(15,4,12,0) 75%)}
+.page.flipping .face::after{animation:shade 1.2s ease-in-out}
+@keyframes shade{50%{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:9vmin 4vmin 3.5vmin;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:4.6vmin;text-shadow:0 2px 8px rgba(0,0,0,.7);background:linear-gradient(transparent,rgba(10,2,8,.7))}
+
+/* Covers (sizes in vmin so they fit any phone) */
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vmin;padding:6vmin;background:radial-gradient(120% 80% at 30% 15%,#8a2a40,#4a1224 55%,#260712)}
+.foil{position:absolute;inset:3vmin;border:1.5px solid var(--gold);box-shadow:inset 0 0 0 1.2vmin #3b0e1d,inset 0 0 0 calc(1.2vmin + 1.5px) rgba(227,173,58,.65);pointer-events:none;z-index:2}
+.small{margin:0;font-size:2.4vmin;font-weight:300;letter-spacing:.22em;color:var(--gold)}
+.oval{width:24vmin;aspect-ratio:3/4;border-radius:50%/44% 44% 56% 56%;overflow:hidden;border:2px solid var(--gold);box-shadow:0 0 0 1.2vmin #3b0e1d,0 0 0 calc(1.2vmin + 1.5px) var(--gold),0 3vmin 6vmin rgba(0,0,0,.5);background:#7c5a30;margin:1.5vmin 0;position:relative}
+.oval img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .8s}
+.oval img.ok{opacity:1}
+.names{margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:8.4vmin;line-height:1.05;
+  background:linear-gradient(100deg,#b8821c 10%,var(--gold2) 40%,#fff3c9 50%,var(--gold2) 60%,#b8821c 90%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s ease-in-out infinite}
+@keyframes sheen{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.invite{margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:3.8vmin;line-height:1.25;opacity:.92}
+.tap{margin:1vmin 0 0;font-size:2.3vmin;letter-spacing:.28em;color:var(--gold2);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.details{display:grid;gap:1.6vmin;margin-top:1.5vmin;font-size:3.2vmin;font-weight:300}
+.details b{display:block;font-weight:500;color:var(--gold2);font-size:3.8vmin}
+/* cover entrance */
+.first .in{opacity:0;transform:translateY(2vmin);animation:enter .9s var(--ease) forwards}
+.first .in:nth-child(2){animation-delay:.2s}.first .in:nth-child(3){animation-delay:.4s}.first .in:nth-child(4){animation-delay:.6s}.first .in:nth-child(5){animation-delay:.8s}.first .in:nth-child(6){animation-delay:1s}.first .in:nth-child(7){animation-delay:1.4s}
+@keyframes enter{to{opacity:1;transform:none}}
+
+/* UI */
+.progress{position:absolute;top:0;left:0;height:3px;width:100%;background:rgba(255,255,255,.15);z-index:20;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:var(--gold2);transition:width .8s var(--ease)}
+.music{position:absolute;z-index:30;top:2.5vmin;right:2.5vmin;width:11vmin;height:11vmin;min-width:40px;min-height:40px;border-radius:50%;border:1px solid rgba(246,217,138,.5);background:rgba(20,6,16,.5);color:var(--gold2);display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.music svg{width:50%;height:50%}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="book" id="book"></div>
+  <div class="progress"><i id="bar"></i></div>
+  <button class="music" id="music" aria-label="Toggle music" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path class="on" d="M19 5a10 10 0 0 1 0 14M15.5 8.5a5 5 0 0 1 0 7"/><path class="off" d="M23 9l-6 6M17 9l6 6" style="display:none"/></svg>
+  </button>
+</div>
+<canvas id="dust"></canvas>
+
+<script>
+/* ---------- Edit your content here ---------- */
+const FLIP_SOUND = "audio_pageflip.mp3";
+const BG_MUSIC   = "";   // e.g. "assets/your-song.mp3"
+const COVER = "https://tse4.mm.bing.net/th/id/OIP.RPO1rp9laL-Ff4khXuYCUAHaE8?w=1380&h=920&rs=1&pid=ImgDetMain&o=7&rm=3";
+const photos = [
+ ["https://assets.thenodmag.com/website-assets/Featured_stylemeupwithsakshi_43cc7b6f32-1x1.jpg","The first hello"],
+ ["https://tse1.explicit.bing.net/th/id/OIP.X83e8fxYfz9Fvo56s1X7TgHaLH?w=900&h=1350&rs=1&pid=ImgDetMain&o=7&rm=3","Two families, one table"],
+ ["https://www.redveds.com/wp-content/uploads/2023/06/NR-REDVEDS-39-1365x2048.jpg","The haldi morning"],
+ ["https://www.pixelworks.in/wp-content/uploads/2019/12/Swapnil-Anjali-Wedding-Pixelworks-657-1-768x548.jpg","Henna and laughter"],
+ ["https://img.etimg.com/thumb/width-420,height-315,imgsize-2337514,resizemode-75,msid-120333545/news/new-updates/how-much-do-indians-spend-on-weddings-survey-reveals-average-costs-that-will-blow-your-mind/wedding.jpg","Sangeet night"],
+ ["https://www.candidshutters.com/maintenance/wp-content/uploads/2024/06/Best-wedding-photographers-India-Top-5-destination-wedding-photographers-Indian-weddings-2.jpg","The baraat arrives"],
+ ["https://weddingblessing.in/assets/images/about/2.png","A blessing"],
+ ["https://t4.ftcdn.net/jpg/07/31/57/83/360_F_731578370_gtV3KQUf39Gp44squvImaNCjbjsrIZzn.jpg","The varmala"],
+ ["https://assets.vogue.in/photos/5f3e60a418ed58cd147adc28/2:3/w_2560%2Cc_limit/Wedding%2520photography.jpg","Under the mandap"],
+ ["https://img.weddingbazaar.com/shaadisaga_production/photos/pictures/008/410/817/new_large/dipak_studios_copy.jpg?1715621473","Seven steps"],
+ ["https://www.studiomemorylane.com/wp-content/uploads/2019/05/Top-Indian-Wedding-Photographers-in-Punjab.jpg","Just married"],
+ ["https://www.dipakstudios.com/gallery/1535303839A36I7935-Edit.jpg","Golden hour"],
+ ["https://img.freepik.com/premium-photo/wedding-photograph-indian-bride-groom_802140-4762.jpg","Hand in hand"],
+ ["https://media.istockphoto.com/photos/groom-and-bride-holding-hand-in-indian-wedding-for-hindu-rituals-picture-id1289485500?k=20&m=1289485500&s=612x612&w=0&h=W7UW1_YCsg8rM-54vdU9XBoChgIDi25wD85vi6moH-8=","See you on 21 December"]
+];
+/* -------------------------------------------- */
+
+const $=id=>document.getElementById(id);
+const book=$('book'),bar=$('bar');
+const flipAudio=new Audio(FLIP_SOUND);
+const img=src=>{const i=new Image();i.alt="";i.decoding="async";i.onload=()=>i.classList.add('ok');i.onerror=()=>i.remove();i.src=src;return i};
+
+// Faces in reading order: cover, photos…, closing. Two faces per leaf (front/back).
+const faces=[];
+const coverFace=()=>{const f=document.createElement('div');f.className='cover first';
+  f.innerHTML='<div class="foil"></div><p class="small in">TOGETHER WITH THEIR FAMILIES</p><div class="oval in"></div><h1 class="names in">Ananya &amp; Rohan</h1><p class="invite in">joyfully invite you to their wedding</p><p class="small in">OUR STORY BEGINS</p><p class="tap in">TAP TO OPEN</p>';
+  f.querySelector('.oval').appendChild(img(COVER));return f};
+const photoFace=p=>{const f=document.createElement('div');f.appendChild(img(p[0]));const c=document.createElement('div');c.className='cap';c.textContent=p[1];f.appendChild(c);return f};
+const closingFace=()=>{const f=document.createElement('div');f.className='cover';
+  f.innerHTML='<div class="foil"></div><p class="small">THE WEDDING OF</p><h2 class="names">Ananya &amp; Rohan</h2><p class="invite">Happily ever after<br>begins with you</p><div class="details"><span><b>Saturday, 21 December 2026</b>7:00 in the evening</span><span><b>The Grand Palace</b>New Delhi</span></div>';return f};
+
+faces.push(coverFace());photos.forEach(p=>faces.push(photoFace(p)));faces.push(closingFace());
+if(faces.length%2)faces.splice(faces.length-1,0,document.createElement('div'));
+
+const leaves=faces.length/2;
+const pages=[];
+for(let i=0;i<leaves;i++){
+  const pg=document.createElement('div');pg.className='page';pg.style.zIndex=leaves-i;
+  [faces[2*i],faces[2*i+1]].forEach((c,k)=>{c.classList.add('face',k?'back':'front');pg.appendChild(c)});
+  book.appendChild(pg);pages.push(pg);
+}
+
+let loc=0,busy=false;
+function render(){
+  book.classList.toggle('open',loc>0&&loc<leaves);book.classList.toggle('end',loc===leaves);
+  bar.style.width=(loc/leaves*100)+'%';
+}
+function go(d){
+  if(busy)return;let p;
+  if(d>0&&loc<leaves){p=pages[loc];p.style.zIndex=leaves+loc;p.classList.add('flipped','flipping');loc++;
+    setTimeout(()=>{p.classList.remove('flipping');busy=false},1200)}
+  else if(d<0&&loc>0){loc--;p=pages[loc];p.classList.remove('flipped');p.classList.add('flipping');
+    setTimeout(()=>{p.classList.remove('flipping');p.style.zIndex=leaves-loc;busy=false},1200)}
+  else return;
+  busy=true;flipAudio.currentTime=0;flipAudio.play().catch(()=>{});
+  if(navigator.vibrate)navigator.vibrate(8);
+  startMusic();render();
+}
+
+// Position along the book's long axis (rotated 90° in portrait)
+const portrait=matchMedia('(orientation:portrait)');
+const along=(x,y)=>portrait.matches?y/innerHeight:x/innerWidth;
+let s=null,swiped=false;
+const stage=$('stage');
+stage.addEventListener('touchstart',e=>{const t=e.touches[0];s={x:t.clientX,y:t.clientY}},{passive:true});
+stage.addEventListener('touchend',e=>{
+  if(!s)return;const t=e.changedTouches[0];
+  const dx=portrait.matches?t.clientY-s.y:t.clientX-s.x, dy=portrait.matches?t.clientX-s.x:t.clientY-s.y;
+  s=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){swiped=true;go(dx<0?1:-1)}
+});
+stage.addEventListener('click',e=>{
+  if(e.target.closest('#music'))return;
+  if(swiped){swiped=false;return}
+  if(loc===0){go(1);return}
+  go(along(e.clientX,e.clientY)>.5?1:-1);
+});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+
+// Music
+const mBtn=$('music');let bgm=null,started=false;
+if(BG_MUSIC){bgm=new Audio(BG_MUSIC);bgm.loop=true;bgm.volume=.6;mBtn.hidden=false}
+const icon=()=>{mBtn.querySelector('.on').style.display=bgm.paused?'none':'';mBtn.querySelector('.off').style.display=bgm.paused?'':'none'};
+function startMusic(){if(bgm&&!started){started=true;bgm.play().then(icon).catch(()=>{})}}
+mBtn.onclick=()=>{started=true;bgm.paused?bgm.play():bgm.pause();icon()};
+
+// Gold dust
+(function(){
+  const c=$('dust'),x=c.getContext('2d');let w,h;const ps=[];const dpr=Math.min(devicePixelRatio||1,2);
+  const size=()=>{w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
+  for(let i=0;i<35;i++)ps.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.4,v:Math.random()*.3+.1,p:Math.random()*6,s:Math.random()*.02+.006});
+  (function tick(){x.clearRect(0,0,w,h);
+    for(const p of ps){p.y-=p.v;p.p+=p.s;p.x+=Math.sin(p.p)*.25;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}
+      x.globalAlpha=.2+.5*Math.abs(Math.sin(p.p));x.fillStyle='#f6d98a';x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()}
+    requestAnimationFrame(tick)})();
+})();
+render();
+</script>
+</body>
+</html>
